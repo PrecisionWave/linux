@@ -19859,6 +19859,12 @@ M:	Abhyuday Godhasara <abhyuday.godhasara@xilinx.com>
 S:	Maintained
 F:	Documentation/devicetree/bindings/power/reset/xlnx,zynqmp-power.yaml
 
+XILINX ZYNQMP ATB DRIVER
+M:	Maciej Andrzejewski <maciej.andrzejewski@m-works.net>
+S:	Maintained
+F:	Documentation/devicetree/bindings/soc/xilinx/xlnx,zynqmp-atb.txt
+F:	drivers/soc/xilinx/zynqmp_atb.c
+
 XILLYBUS DRIVER
 M:	Eli Billauer <eli.billauer@gmail.com>
 L:	linux-kernel@vger.kernel.org

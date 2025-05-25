@@ -20,19 +20,19 @@ config XILINX_VCU
 	  module will be called xlnx_vcu.
 
 config ZYNQMP_POWER
-	bool "Enable Xilinx Zynq MPSoC Power Management driver"
-	depends on PM && ZYNQMP_FIRMWARE
-	default y
-	select MAILBOX
-	select ZYNQMP_IPI_MBOX
-	help
-	  Say yes to enable power management support for ZyqnMP SoC.
-	  This driver uses firmware driver as an interface for power
-	  management request to firmware. It registers isr to handle
-	  power management callbacks from firmware. It registers mailbox client
-	  to handle power management callbacks from firmware.
+    bool "Enable Xilinx Zynq MPSoC Power Management driver"
+    depends on PM && ZYNQMP_FIRMWARE
+    default y
+    select MAILBOX
+    select ZYNQMP_IPI_MBOX
+    help
+      Say yes to enable power management support for ZyqnMP SoC.
+      This driver uses firmware driver as an interface for power
+      management request to firmware. It registers isr to handle
+      power management callbacks from firmware. It registers mailbox client
+      to handle power management callbacks from firmware.
 
-	  If in doubt, say N.
+      If in doubt, say N.
 
 config ZYNQMP_PM_DOMAINS
 	bool "Enable Zynq MPSoC generic PM domains"
@@ -44,13 +44,26 @@ config ZYNQMP_PM_DOMAINS
 	  If in doubt, say N.
 
 config XLNX_EVENT_MANAGER
-	bool "Enable Xilinx Event Management Driver"
-	depends on ZYNQMP_FIRMWARE
-	default ZYNQMP_FIRMWARE
-	help
-	  Say yes to enable event management support for Xilinx.
-	  This driver uses firmware driver as an interface for event/power
-	  management request to firmware.
+    bool "Enable Xilinx Event Management Driver"
+    depends on ZYNQMP_FIRMWARE
+    default ZYNQMP_FIRMWARE
+    help
+      Say yes to enable event management support for Xilinx.
+      This driver uses firmware driver as an interface for event/power
+      management request to firmware.
 
-	  If in doubt, say N.
+      If in doubt, say N.
+
+config ZYNQMP_ATB
+    bool "Enable ZynqMP AXI Timeout Block driver"
+    depends on ARCH_ZYNQMP
+    help
+      Say yes to enable ZynqMP AXI Timeout Block driver.
+      The ATB is used to detect and handle timeouts on AXI transactions.
+      It supports configuration and handling of timeout interrupts for both
+      the Full Power Domain (FPD) and Low Power Domain (LPD) in
+      Xilinx SoCs. The driver reads configuration from the device tree,
+      sets up the necessary registers, and handles interrupts to report
+      timeout events.
+
 endmenu
