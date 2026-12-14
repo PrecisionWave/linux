@@ -340,6 +340,8 @@ struct dras_fm_dab_adc_dac_state {
 	bool			rf_mute;
 	bool			is_remote;
 	u32			fm_testtone_inc[5];
+	bool		dab_en_2x12;
+	u32			dab_mu2_priority;
 
 	struct clk		*dsp_clk;
 	struct gpio_desc	*clk_ce_gpio;
@@ -463,8 +465,16 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 				ret = -EINVAL;
 				break;
 			}
-			temp32 = dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) & ~(1<<ch);
-			temp32 += ((uint32_t)val)<<(ch);
+			st->dab_mu2_priority &= ~(1<<ch);
+			st->dab_mu2_priority |= ((uint32_t)val)<<(ch);
+			temp32 = st->dab_mu2_priority;
+			if(st->dab_en_2x12){
+				temp32 |= st->dab_mu2_priority << 12;
+			}
+			else{
+				temp32 |= st->dab_mu2_priority << 8;
+				temp32 |= st->dab_mu2_priority << 16;
+			}
 			dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 			break;
 		}
@@ -757,9 +767,19 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 			ret = -ENODEV;
 			break;
 		}
+		st->dab_en_2x12 = (bool)val;
 		temp32 = dras_fm_dab_adc_dac_read(st, ADDR_TX_DAB_DDS_BI) & ~(0x1 << 17);
 		temp32 += ((u32)val & 0x1) << 17;
 		dras_fm_dab_adc_dac_write(st, ADDR_TX_DAB_DDS_BI, temp32);
+		temp32 = st->dab_mu2_priority;
+		if(st->dab_en_2x12){
+			temp32 |= st->dab_mu2_priority << 12;
+		}
+		else{
+			temp32 |= st->dab_mu2_priority << 8;
+			temp32 |= st->dab_mu2_priority << 16;
+		}
+		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
 	case REG_DEMOD_SOURCE_CHANNEL:
 		if(st->is_remote){
@@ -1507,7 +1527,7 @@ static ssize_t dras_fm_dab_adc_dac_show(struct device *dev,
 			break;
 		}else if((u32)this_attr->address == REG_CH(ch, REG_DAB_MU2_PRIO)){
 			match = 1;
-			val = ((dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> ch) & 1);
+			val = st->dab_mu2_priority;
 			break;
 		}else if((u32)this_attr->address == REG_CH(ch, REG_MOD_FRAMES_SINCE_REQ)){
 			match = 1;
