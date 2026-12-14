@@ -28,6 +28,7 @@
 #define ADDR_DSP_VERSION			(0*4)
 #define ADDR_DL_ORDER				(1*4) // 4bits per channel, 8 channels
 #define ADDR_DL_SYNC				(2*4) // sync
+#define ADDR_CPRI_SYNC				(3*4)
 #define ADDR_BAND1_RSSI				(4*4)
 #define ADDR_BAND1_RSSI_MAX_MIN			(5*4)
 #define ADDR_BAND1_GAIN_MAX_MIN			(6*4) 
@@ -203,6 +204,8 @@ enum chan_num{
 	REG_BAND1_MU2_PRIO_EN,
 	REG_BAND2_MU2_PRIO_EN,
 	REG_10MS_SYNC_MU2_PRIO_EN,
+	REG_CPRI0_SYNC,
+	REG_CPRI1_SYNC,
 	REG_BAND1_AGC_TARGET,
 	REG_BAND1_AGC_GAIN_LIMIT,
 	REG_BAND1_AGC_SQUELCH,
@@ -1298,6 +1301,12 @@ static ssize_t dras_tetra_show(struct device *dev,
 	case REG_10MS_SYNC_MU2_PRIO_EN:
 		val = (dras_tetra_read(st, ADDR_CPRI_CH_PRIO) >> 18) & 1;
 		break;
+	case REG_CPRI0_SYNC:
+		val = (dras_tetra_read(st, ADDR_CPRI_SYNC) >> 0) & 0x1;
+		break;
+	case REG_CPRI1_SYNC:
+		val = (dras_tetra_read(st, ADDR_CPRI_SYNC) >> 1) & 0x1;
+		break;
 	case REG_TX_BUFFER_ENABLE:
 		val = (dras_tetra_read(st, ADDR_WB_ROUTING_FILTERSEL) >> 18) & 1;
 		break;
@@ -1634,6 +1643,16 @@ static IIO_DEVICE_ATTR(10ms_sync_mu2_priority, S_IRUGO | S_IWUSR,
 			dras_tetra_store,
 			REG_10MS_SYNC_MU2_PRIO_EN);
 
+static IIO_DEVICE_ATTR(cpri0_sync, S_IRUGO,
+			dras_tetra_show,
+			dras_tetra_store,
+			REG_CPRI0_SYNC);
+
+static IIO_DEVICE_ATTR(cpri1_sync, S_IRUGO,
+			dras_tetra_show,
+			dras_tetra_store,
+			REG_CPRI1_SYNC);
+
 static IIO_DEVICE_ATTR(band1_target, S_IRUGO | S_IWUSR,
 			dras_tetra_show,
 			dras_tetra_store,
@@ -1953,6 +1972,8 @@ static struct attribute *dras_tetra_attributes[] = {
 	&iio_dev_attr_band1_mu2_priority.dev_attr.attr,
 	&iio_dev_attr_band2_mu2_priority.dev_attr.attr,
 	&iio_dev_attr_10ms_sync_mu2_priority.dev_attr.attr,
+	&iio_dev_attr_cpri0_sync.dev_attr.attr,
+	&iio_dev_attr_cpri1_sync.dev_attr.attr,
 	&iio_dev_attr_band1_target.dev_attr.attr,
 	&iio_dev_attr_band1_gain_limit.dev_attr.attr,
 	&iio_dev_attr_band1_gain_max.dev_attr.attr,

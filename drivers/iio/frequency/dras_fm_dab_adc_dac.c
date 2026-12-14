@@ -34,6 +34,7 @@
 #define ADDR_PPS_CNT				(5*4)
 #define ADDR_RANDOMNUMBER			(6*4)
 #define ADDR_DL_ORDER_SYNC			(7*4)
+#define ADDR_CPRI_SYNC				(22*4)
 #define ADDR_DAB_TESTTONE0			(142*4)
 #define ADDR_DAB_TESTTONE1			(143*4)
 #define ADDR_DAB_TESTTONE2			(144*4)
@@ -286,6 +287,8 @@ enum chan_num{
 	REG_FM_BI1_MU2_PRIO,
 	REG_FM_BI2_MU2_PRIO,
 	REG_10MS_SYNC_MU2_PRIO,
+	REG_CPRI0_SYNC,
+	REG_CPRI1_SYNC,
 	REG_WATCHDOG_ENABLE,
 	REG_WATCHDOG_TRIGGER,
 	REG_SATURATION_MUTING_OCCURRENCE,
@@ -1860,6 +1863,12 @@ static ssize_t dras_fm_dab_adc_dac_show(struct device *dev,
 	case REG_10MS_SYNC_MU2_PRIO:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 27) & 0x1;
 		break;
+	case REG_CPRI0_SYNC:
+		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_SYNC) >> 0) & 0x1;
+		break;
+	case REG_CPRI1_SYNC:
+		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_SYNC) >> 1) & 0x1;
+		break;
 	case REG_WATCHDOG_ENABLE:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_WATCHDOG) >> 2) & 0x1;
 		break;
@@ -2483,6 +2492,16 @@ static IIO_DEVICE_ATTR(10ms_sync_mu2_priority, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_store,
 			REG_10MS_SYNC_MU2_PRIO);
 
+static IIO_DEVICE_ATTR(cpri0_sync, S_IRUGO,
+			dras_fm_dab_adc_dac_show,
+			dras_fm_dab_adc_dac_store,
+			REG_CPRI0_SYNC);
+
+static IIO_DEVICE_ATTR(cpri1_sync, S_IRUGO,
+			dras_fm_dab_adc_dac_show,
+			dras_fm_dab_adc_dac_store,
+			REG_CPRI1_SYNC);
+
 static IIO_DEVICE_ATTR(watchdog_enable, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
@@ -2706,6 +2725,8 @@ static struct attribute *dras_fm_dab_adc_dac_attributes[] = {
 	&iio_dev_attr_fm_bi1_mu2_priority.dev_attr.attr,
 	&iio_dev_attr_fm_bi2_mu2_priority.dev_attr.attr,
 	&iio_dev_attr_10ms_sync_mu2_priority.dev_attr.attr,
+	&iio_dev_attr_cpri0_sync.dev_attr.attr,
+	&iio_dev_attr_cpri1_sync.dev_attr.attr,
 	&iio_dev_attr_watchdog_enable.dev_attr.attr,
 	&iio_dev_attr_watchdog_trigger.dev_attr.attr,
 	&iio_dev_attr_saturation_muting_occurrence.dev_attr.attr,
