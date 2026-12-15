@@ -283,9 +283,12 @@ enum chan_num{
 	REG_TX2_DAB_AVG_PWR,
 	REG_TX1_DAB_PEAK_PWR,
 	REG_TX2_DAB_PEAK_PWR,
-	REG_FM_REP_MU2_PRIO,
-	REG_FM_BI1_MU2_PRIO,
-	REG_FM_BI2_MU2_PRIO,
+	REG_FM_REP_SFP1_EN,
+	REG_FM_REP_SFP2_EN,
+	REG_FM_BI1_SFP1_EN,
+	REG_FM_BI1_SFP2_EN,
+	REG_FM_BI2_SFP1_EN,
+	REG_FM_BI2_SFP2_EN,
 	REG_10MS_SYNC_MU2_PRIO,
 	REG_CPRI0_SYNC,
 	REG_CPRI1_SYNC,
@@ -856,7 +859,7 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 		temp32 += (u32)val << 16;
 		dras_fm_dab_adc_dac_write(st, ADDR_TX_BUFFER_GAIN12, temp32);
 		break;
-	case REG_FM_REP_MU2_PRIO:
+	case REG_FM_REP_SFP1_EN:
 		if(val<0 || val>1){
 			ret = -EINVAL;
 			break;
@@ -865,7 +868,7 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 		temp32 += ((uint32_t)val)<<(24);
 		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
-	case REG_FM_BI1_MU2_PRIO:
+	case REG_FM_REP_SFP2_EN:
 		if(val<0 || val>1){
 			ret = -EINVAL;
 			break;
@@ -874,7 +877,7 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 		temp32 += ((uint32_t)val)<<(25);
 		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
-	case REG_FM_BI2_MU2_PRIO:
+	case REG_FM_BI1_SFP1_EN:
 		if(val<0 || val>1){
 			ret = -EINVAL;
 			break;
@@ -883,13 +886,40 @@ static ssize_t dras_fm_dab_adc_dac_store(struct device *dev,
 		temp32 += ((uint32_t)val)<<(26);
 		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
-	case REG_10MS_SYNC_MU2_PRIO:
+	case REG_FM_BI1_SFP2_EN:
 		if(val<0 || val>1){
 			ret = -EINVAL;
 			break;
 		}
 		temp32 = dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) & ~(1<<27);
 		temp32 += ((uint32_t)val)<<(27);
+		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
+		break;
+	case REG_FM_BI2_SFP1_EN:
+		if(val<0 || val>1){
+			ret = -EINVAL;
+			break;
+		}
+		temp32 = dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) & ~(1<<28);
+		temp32 += ((uint32_t)val)<<(28);
+		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
+		break;
+	case REG_FM_BI2_SFP2_EN:
+		if(val<0 || val>1){
+			ret = -EINVAL;
+			break;
+		}
+		temp32 = dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) & ~(1<<29);
+		temp32 += ((uint32_t)val)<<(29);
+		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
+		break;
+	case REG_10MS_SYNC_MU2_PRIO:
+		if(val<0 || val>1){
+			ret = -EINVAL;
+			break;
+		}
+		temp32 = dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) & ~(1<<30);
+		temp32 += ((uint32_t)val)<<(30);
 		dras_fm_dab_adc_dac_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
 	case REG_TX1_FM_PA_COMP_GAIN:
@@ -1851,17 +1881,26 @@ static ssize_t dras_fm_dab_adc_dac_show(struct device *dev,
 	case REG_TX2_DAB_PEAK_PWR:
 		val = dras_fm_dab_adc_dac_read(st, ADDR_TX_DAB_PEAK_POWER2) & 0x7FFFFFFF;
 		break;
-	case REG_FM_REP_MU2_PRIO:
+	case REG_FM_REP_SFP1_EN:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 24) & 0x1;
 		break;
-	case REG_FM_BI1_MU2_PRIO:
+	case REG_FM_REP_SFP2_EN:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 25) & 0x1;
 		break;
-	case REG_FM_BI2_MU2_PRIO:
+	case REG_FM_BI1_SFP1_EN:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 26) & 0x1;
 		break;
-	case REG_10MS_SYNC_MU2_PRIO:
+	case REG_FM_BI1_SFP2_EN:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 27) & 0x1;
+		break;
+	case REG_FM_BI2_SFP1_EN:
+		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 28) & 0x1;
+		break;
+	case REG_FM_BI2_SFP2_EN:
+		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 29) & 0x1;
+		break;
+	case REG_10MS_SYNC_MU2_PRIO:
+		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_CH_PRIO) >> 30) & 0x1;
 		break;
 	case REG_CPRI0_SYNC:
 		val = (dras_fm_dab_adc_dac_read(st, ADDR_CPRI_SYNC) >> 0) & 0x1;
@@ -2045,7 +2084,7 @@ IIO_DEVICE_ATTR_ALL_CH(dab_frequency_error, S_IRUGO,
 			dras_fm_dab_adc_dac_store,
 			REG_DAB_FREQ_ERR);
 
-IIO_DEVICE_ATTR_ALL_CH(dab_mu2_priority, S_IRUGO | S_IWUSR,
+IIO_DEVICE_ATTR_ALL_CH(dab_sfp2_priority, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
 			REG_DAB_MU2_PRIO);
@@ -2472,22 +2511,37 @@ static IIO_DEVICE_ATTR(tx2_dab_peak_power, S_IRUGO,
 			dras_fm_dab_adc_dac_store,
 			REG_TX2_DAB_PEAK_PWR);
 
-static IIO_DEVICE_ATTR(fm_rep_mu2_priority, S_IRUGO | S_IWUSR,
+static IIO_DEVICE_ATTR(fm_rep_sfp1_enable, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
-			REG_FM_REP_MU2_PRIO);
+			REG_FM_REP_SFP1_EN);
 
-static IIO_DEVICE_ATTR(fm_bi1_mu2_priority, S_IRUGO | S_IWUSR,
+static IIO_DEVICE_ATTR(fm_rep_sfp2_enable, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
-			REG_FM_BI1_MU2_PRIO);
+			REG_FM_REP_SFP2_EN);
 
-static IIO_DEVICE_ATTR(fm_bi2_mu2_priority, S_IRUGO | S_IWUSR,
+static IIO_DEVICE_ATTR(fm_bi1_sfp1_enable, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
-			REG_FM_BI2_MU2_PRIO);
+			REG_FM_BI1_SFP1_EN);
 
-static IIO_DEVICE_ATTR(10ms_sync_mu2_priority, S_IRUGO | S_IWUSR,
+static IIO_DEVICE_ATTR(fm_bi1_sfp2_enable, S_IRUGO | S_IWUSR,
+			dras_fm_dab_adc_dac_show,
+			dras_fm_dab_adc_dac_store,
+			REG_FM_BI1_SFP2_EN);
+
+static IIO_DEVICE_ATTR(fm_bi2_sfp1_enable, S_IRUGO | S_IWUSR,
+			dras_fm_dab_adc_dac_show,
+			dras_fm_dab_adc_dac_store,
+			REG_FM_BI2_SFP1_EN);
+
+static IIO_DEVICE_ATTR(fm_bi2_sfp2_enable, S_IRUGO | S_IWUSR,
+			dras_fm_dab_adc_dac_show,
+			dras_fm_dab_adc_dac_store,
+			REG_FM_BI2_SFP2_EN);
+
+static IIO_DEVICE_ATTR(10ms_sync_sfp2_priority, S_IRUGO | S_IWUSR,
 			dras_fm_dab_adc_dac_show,
 			dras_fm_dab_adc_dac_store,
 			REG_10MS_SYNC_MU2_PRIO);
@@ -2636,7 +2690,7 @@ static struct attribute *dras_fm_dab_adc_dac_attributes[] = {
 	IIO_ATTR_ALL_CH(dab_resyncs),
 	IIO_ATTR_ALL_CH(dab_sync_correction),
 	IIO_ATTR_ALL_CH(dab_frequency_error),
-	IIO_ATTR_ALL_CH(dab_mu2_priority),
+	IIO_ATTR_ALL_CH(dab_sfp2_priority),
 	IIO_ATTR_ALL_CH(dab_mod_frames_since_req),
 	IIO_ATTR_ALL_CH(dab_demod_frames_since_sot),
 	IIO_ATTR_ALL_CH(dab_underrun_frames_since_rst),
@@ -2721,10 +2775,13 @@ static struct attribute *dras_fm_dab_adc_dac_attributes[] = {
 	&iio_dev_attr_tx2_dab_avg_power.dev_attr.attr,
 	&iio_dev_attr_tx1_dab_peak_power.dev_attr.attr,
 	&iio_dev_attr_tx2_dab_peak_power.dev_attr.attr,
-	&iio_dev_attr_fm_rep_mu2_priority.dev_attr.attr,
-	&iio_dev_attr_fm_bi1_mu2_priority.dev_attr.attr,
-	&iio_dev_attr_fm_bi2_mu2_priority.dev_attr.attr,
-	&iio_dev_attr_10ms_sync_mu2_priority.dev_attr.attr,
+	&iio_dev_attr_fm_rep_sfp1_enable.dev_attr.attr,
+	&iio_dev_attr_fm_rep_sfp2_enable.dev_attr.attr,
+	&iio_dev_attr_fm_bi1_sfp1_enable.dev_attr.attr,
+	&iio_dev_attr_fm_bi1_sfp2_enable.dev_attr.attr,
+	&iio_dev_attr_fm_bi2_sfp1_enable.dev_attr.attr,
+	&iio_dev_attr_fm_bi2_sfp2_enable.dev_attr.attr,
+	&iio_dev_attr_10ms_sync_sfp2_priority.dev_attr.attr,
 	&iio_dev_attr_cpri0_sync.dev_attr.attr,
 	&iio_dev_attr_cpri1_sync.dev_attr.attr,
 	&iio_dev_attr_watchdog_enable.dev_attr.attr,

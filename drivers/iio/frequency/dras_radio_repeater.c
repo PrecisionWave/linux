@@ -29,6 +29,7 @@
 #define ADDR_DSP_VERSION		(0*4)
 #define ADDR_RANDOMNUMBER		(1*4)
 #define ADDR_UL_SFP_SYNC		(2*4)
+#define ADDR_CPRI_PORT_EN		(162*4)
 #define ADDR_CHANNEL_EN			(163*4)
 #define ADDR_MUTE_LEN			(164*4)
 #define ADDR_LLF_BANDSEL		(165*4)
@@ -243,6 +244,7 @@ enum chan_num{
 	//REG_ALL_PORT(REG_UL_ORDER),	// being expanded for all channels
 	//REG_ALL_PORT(REG_PORT_ID),	// being expanded for all channels
 	REG_ALL_PORT(REG_UL_SYNC),	// being expanded for all channels
+	REG_ALL_PORT(REG_CPRI_PORT_EN),	// being expanded for all channels
 	REG_BAND1_LLF_ENABLE,
 	REG_BAND2_LLF_ENABLE,
 	REG_BAND1_DL_IQSTREAM_ENABLE,
@@ -329,6 +331,7 @@ static ssize_t dras_radio_repeater_store(struct device *dev,
 	int ret;
 	u32 temp32;
 	u32 ch;
+	u32 port;
 	int match;
 
 	/* convert to long
@@ -462,9 +465,21 @@ static ssize_t dras_radio_repeater_store(struct device *dev,
 			break;
 		}
 	}
-/*
+
 	for(port=0; port<NB_OF_TETRA_PORTS; port++){
-		if((u32)this_attr->address == REG_PORT(port, REG_OFFSET_TLAST)){
+		if((u32)this_attr->address == REG_PORT(port, REG_CPRI_PORT_EN)){
+			match = 1;
+			if(val<0 || val>1){
+				ret = -EINVAL;
+				break;
+			}
+			temp32 = dras_radio_repeater_read(st, ADDR_CPRI_PORT_EN) & ~(1<<port);
+			temp32 += ((uint32_t)val)<<port;
+			dras_radio_repeater_write(st, ADDR_CPRI_PORT_EN, temp32);
+			break;
+		}
+		/*
+		else if((u32)this_attr->address == REG_PORT(port, REG_OFFSET_TLAST)){
 			match = 1;
 			//if(val<0 || val>7){
 			if(val<0 || val>0xF){
@@ -496,8 +511,9 @@ static ssize_t dras_radio_repeater_store(struct device *dev,
 			dras_radio_repeater_write(st, ADDR_CHANNEL_EN, temp32);
 			break;
 		}
+		*/
 	}
-*/
+
 	if(match){
 		mutex_unlock(&indio_dev->mlock);
 		return ret ? ret : len;
@@ -761,6 +777,11 @@ static ssize_t dras_radio_repeater_show(struct device *dev,
 			//val = (dras_radio_repeater_read(st, ADDR_PORT_ID(port))>>12) & 0x1;
 			break;
 		}
+		else if((u32)this_attr->address == REG_PORT(port, REG_CPRI_PORT_EN)){
+			match = 1;
+			val = (dras_radio_repeater_read(st, ADDR_CPRI_PORT_EN)>>port) & 0x1;
+			break;
+		}
 /*
 		else if((u32)this_attr->address == REG_PORT(port, REG_OFFSET_TLAST)){
 			match = 1;
@@ -1004,6 +1025,11 @@ IIO_DEVICE_ATTR_ALL_PORT(uplink_sync, S_IRUGO,
 			dras_radio_repeater_store,
 			REG_UL_SYNC);
 
+IIO_DEVICE_ATTR_ALL_PORT(cpri_port_enable, S_IRUGO | S_IWUSR,
+			dras_radio_repeater_show,
+			dras_radio_repeater_store,
+			REG_CPRI_PORT_EN);
+
 static IIO_DEVICE_ATTR(wideband_mu_rxtx4_for_coverage, S_IRUGO | S_IWUSR,
 			dras_radio_repeater_show,
 			dras_radio_repeater_store,
@@ -1096,6 +1122,7 @@ static struct attribute *dras_radio_repeater_attributes[] = {
 	//IIO_ATTR_ALL_PORT(uplink_order),
 	//IIO_ATTR_ALL_PORT(id),
 	IIO_ATTR_ALL_PORT(uplink_sync),
+	IIO_ATTR_ALL_PORT(cpri_port_enable),
 	&iio_dev_attr_hash.dev_attr.attr,
 	&iio_dev_attr_randomnumber.dev_attr.attr,
 	&iio_dev_attr_dsp_version.dev_attr.attr,
