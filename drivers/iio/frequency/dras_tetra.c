@@ -203,7 +203,7 @@ enum chan_num{
 	REG_BAND2_WIDEBAND_MODE,
 	REG_BAND1_REDUND_MODE,
 	REG_BAND2_REDUND_MODE,
-	REG_10MS_SYNC_MU2_PRIO_EN,
+	//REG_10MS_SYNC_MU2_PRIO_EN,
 	REG_CPRI0_SYNC,
 	REG_CPRI1_SYNC,
 	REG_BAND1_AGC_TARGET,
@@ -753,6 +753,7 @@ static ssize_t dras_tetra_store(struct device *dev,
 		temp32 += ((uint32_t)val)<<(19);
 		dras_tetra_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
+/*
 	case REG_10MS_SYNC_MU2_PRIO_EN:
 		if(val<0 || val>1){
 			ret = -EINVAL;
@@ -762,6 +763,7 @@ static ssize_t dras_tetra_store(struct device *dev,
 		temp32 += ((uint32_t)val)<<(20);
 		dras_tetra_write(st, ADDR_CPRI_CH_PRIO, temp32);
 		break;
+*/
 	case REG_TX_BUFFER_ENABLE:
 		if(val<0 || val>1){
 			ret = -EINVAL;
@@ -1298,9 +1300,11 @@ static ssize_t dras_tetra_show(struct device *dev,
 	case REG_BAND2_REDUND_MODE:
 		val = (dras_tetra_read(st, ADDR_CPRI_CH_PRIO) >> 19) & 7;
 		break;
+/*
 	case REG_10MS_SYNC_MU2_PRIO_EN:
 		val = (dras_tetra_read(st, ADDR_CPRI_CH_PRIO) >> 20) & 1;
 		break;
+*/
 	case REG_CPRI0_SYNC:
 		val = (dras_tetra_read(st, ADDR_CPRI_SYNC) >> 0) & 0x1;
 		break;
@@ -1637,12 +1641,12 @@ static IIO_DEVICE_ATTR(band2_redund_mode, S_IRUGO | S_IWUSR,
 			dras_tetra_show,
 			dras_tetra_store,
 			REG_BAND2_REDUND_MODE);
-
+/*
 static IIO_DEVICE_ATTR(10ms_sync_sfp2_priority, S_IRUGO | S_IWUSR,
 			dras_tetra_show,
 			dras_tetra_store,
 			REG_10MS_SYNC_MU2_PRIO_EN);
-
+*/
 static IIO_DEVICE_ATTR(cpri0_sync, S_IRUGO,
 			dras_tetra_show,
 			dras_tetra_store,
@@ -1971,7 +1975,7 @@ static struct attribute *dras_tetra_attributes[] = {
 	&iio_dev_attr_band2_wideband_mode.dev_attr.attr,
 	&iio_dev_attr_band1_redund_mode.dev_attr.attr,
 	&iio_dev_attr_band2_redund_mode.dev_attr.attr,
-	&iio_dev_attr_10ms_sync_sfp2_priority.dev_attr.attr,
+	//&iio_dev_attr_10ms_sync_sfp2_priority.dev_attr.attr,
 	&iio_dev_attr_cpri0_sync.dev_attr.attr,
 	&iio_dev_attr_cpri1_sync.dev_attr.attr,
 	&iio_dev_attr_band1_target.dev_attr.attr,
