@@ -199,18 +199,18 @@ struct lmk04805_platform_data {
 //
 //	/* Other Mode Control */
 //	bool						EN_PLL2_XTAL;
-//	uint8_t						LD_MUX;
-//	uint8_t						LD_TYPE;
+	uint8_t						LD_MUX;
+	uint8_t						LD_TYPE;
 //	bool						SYNC_PLL2_DLD;
 //	bool						SYNC_PLL1_DLD;
 	bool						EN_TRACK;       // 1 bit
 	uint8_t						HOLDOVER_MODE;  // 2 bits
-//	uint8_t						HOLDOVER_MUX;
-//	uint8_t						HOLDOVER_TYPE;
-//	uint8_t						Status_CLKin1_MUX;
-//	uint8_t						Status_CLKin0_TYPE;
+	uint8_t						HOLDOVER_MUX;
+	uint8_t						HOLDOVER_TYPE;
+	uint8_t						Status_CLKin1_MUX;
+	uint8_t						Status_CLKin0_TYPE;
 //	bool						DISABLE_DLD1_DET;
-//	uint8_t						Status_CLKin0_MUX;
+	uint8_t						Status_CLKin0_MUX;
 	uint8_t						CLKin_SELECT_MODE;
 //	bool						CLKin_Sel_INV;
 //
@@ -219,7 +219,7 @@ struct lmk04805_platform_data {
 	bool						EN_CLKin0;  // 1 bit
 //	uint8_t						LOS_TIMEOUT;
 //	bool						EN_LOS;
-//	uint8_t						Status_CLKin1_TYPE;
+	uint8_t						Status_CLKin1_TYPE;
 //	bool						CLKin1_BUF_TYPE;
 //	bool						CLKin0_BUF_TYPE;
 //
@@ -729,7 +729,7 @@ static ssize_t lmk04805_show(struct device *dev,
 			lmk04805_extract_register_value(reg, 9, 3, &val);
 		break;
 	case ATTR_PLL1_DLD:
-		if (IS_ERR(st->status_holdover) || !st->status_holdover) {
+		if (!st->status_holdover) {
 			ret = -ENODEV;
 			break;
 		}
@@ -747,7 +747,7 @@ static ssize_t lmk04805_show(struct device *dev,
 		}
 		/* Single Loop VCO Mode ? */
 		if (val > 3) {
-			if (IS_ERR(st->status_ld) || !st->status_ld) {
+			if (!st->status_ld) {
 				ret = -ENODEV;
 				break;
 			}
@@ -770,11 +770,11 @@ static ssize_t lmk04805_show(struct device *dev,
 		}
 		/* Single Loop VCO Mode */
 		if (val > 3) {
-			if (IS_ERR(st->status_holdover) || !st->status_holdover) {
+			if (!st->status_holdover) {
 				ret = -ENODEV;
 				break;
 			}
-			if (IS_ERR(st->status_ld) || !st->status_ld) {
+			if (!st->status_ld) {
 				ret = -ENODEV;
 				break;
 			}
@@ -783,7 +783,7 @@ static ssize_t lmk04805_show(struct device *dev,
 		}
 		/* Dual Loop VCO Mode */
 		else {
-			if (IS_ERR(st->status_ld) || !st->status_ld) {
+			if (!st->status_ld) {
 				ret = -ENODEV;
 				break;
 			}
@@ -791,7 +791,7 @@ static ssize_t lmk04805_show(struct device *dev,
 		}
 		break;
 	case ATTR_CLKIN0_LOS:
-		if (IS_ERR(st->status_clkin0) || !st->status_clkin0) {
+		if (!st->status_clkin0) {
 			ret = -ENODEV;
 			break;
 		}
@@ -984,14 +984,14 @@ static ssize_t lmk04805_store(struct device *dev,
 			case 0:
 			case 2:
 			case 3:
-				if (!IS_ERR(st->status_ld)) {
+				if (st->status_ld) {
 					lmk04805_inject_register_value(&st->pdata->reg_map[12], 27, 5, 0x03);  // set LD_MUX to 'PLL1 DLD' & 'PLL2 DLD'
 				}
 				break;
 			case 6:
 			case 11:
 			case 15:
-				if (!IS_ERR(st->status_ld)) {
+				if (st->status_ld) {
 					lmk04805_inject_register_value(&st->pdata->reg_map[12], 27, 5, 0x02);  // set LD_MUX to 'PLL2 DLD'
 				}
 				break;
@@ -1461,17 +1461,28 @@ static int lmk04805_setup(struct iio_dev *indio_dev)
 	}
 
 	/* update status pins configuration */
-	if (!IS_ERR(st->status_ld)) {
+	if (st->status_ld) {
 		if (pdata->VCO_MODE == 6)
 			lmk04805_inject_register_value(&st->pdata->reg_map[12], 27, 5, 0x02);  // set LD_MUX to 'PLL2 DLD'
 		else
 			lmk04805_inject_register_value(&st->pdata->reg_map[12], 27, 5, 0x03);  // set LD_MUX to 'PLL1 DLD' & 'PLL2 DLD'
+	} else {
+		lmk04805_inject_register_value(&st->pdata->reg_map[12], 27, 5, pdata->LD_MUX);
+		lmk04805_inject_register_value(&st->pdata->reg_map[12], 24, 3, pdata->LD_TYPE);
 	}
-	if (!IS_ERR(st->status_holdover)) {
+	if (st->status_holdover) {
 		lmk04805_inject_register_value(&st->pdata->reg_map[13], 27, 5, 0x01);  // set HOLDOVER_MUX to 'PLL1 DLD'
+	} else {
+		lmk04805_inject_register_value(&st->pdata->reg_map[13], 27, 5, pdata->HOLDOVER_MUX);
+		lmk04805_inject_register_value(&st->pdata->reg_map[13], 24, 3, pdata->HOLDOVER_TYPE);
 	}
-	if (!IS_ERR(st->status_clkin0)) {
+	if (st->status_clkin0) {
 		lmk04805_inject_register_value(&st->pdata->reg_map[13], 12, 3, 0x01);  // set Status_CLKin0_MUX to 'CLKin0 LOS'
+	} else {
+		lmk04805_inject_register_value(&st->pdata->reg_map[13], 12, 3, pdata->Status_CLKin0_MUX);
+		lmk04805_inject_register_value(&st->pdata->reg_map[13], 16, 3, pdata->Status_CLKin0_TYPE);
+		lmk04805_inject_register_value(&st->pdata->reg_map[13], 20, 3, pdata->Status_CLKin1_MUX);
+		lmk04805_inject_register_value(&st->pdata->reg_map[14], 24, 3, pdata->Status_CLKin1_TYPE);
 	}
 
 	/* write all registers to the chip */
@@ -1507,6 +1518,30 @@ static int lmk04805_setup(struct iio_dev *indio_dev)
 	of_clk_add_provider(st->spi->dev.of_node, of_clk_src_onecell_get, &st->clk_data);
 
 	return 0;
+}
+
+static int lmk04805_read_prop_u8(struct device_node *np, const char *propname,
+				 uint8_t *value, uint8_t default_value,
+				 uint8_t max)
+{
+	uint32_t attr = 0;
+	int ret = of_property_read_u32(np, propname, &attr);
+	if (ret < 0) {
+		printk("lmk04805: warning - %s=%u\n", propname, default_value);
+		*value = default_value;
+	} else {
+		if (attr > max) {
+			printk("lmk04805: invalid value - %s=%u\n", propname,
+			       attr);
+			printk("lmk04805: warning - %s=%u\n", propname,
+			       default_value);
+			*value = default_value;
+		} else {
+			*value = attr;
+		}
+	}
+
+	return ret;
 }
 
 static int lmk04805_parse_dt(struct device *dev, struct lmk04805_state *st){
@@ -1763,6 +1798,21 @@ static int lmk04805_parse_dt(struct device *dev, struct lmk04805_state *st){
 		pdata->HOLDOVER_MODE = attr;
 	}
 
+	lmk04805_read_prop_u8(np, "lmk,ld-mux", &pdata->LD_MUX, 3, 18);
+	lmk04805_read_prop_u8(np, "lmk,ld-type", &pdata->LD_TYPE, 3, 6);
+	lmk04805_read_prop_u8(np, "lmk,holdover-mux", &pdata->HOLDOVER_MUX, 7,
+			      18);
+	lmk04805_read_prop_u8(np, "lmk,holdover-type", &pdata->HOLDOVER_TYPE, 3,
+			      6);
+	lmk04805_read_prop_u8(np, "lmk,status-clkin0-mux",
+			      &pdata->Status_CLKin0_MUX, 0, 6);
+	lmk04805_read_prop_u8(np, "lmk,status-clkin0-type",
+			      &pdata->Status_CLKin0_TYPE, 2, 6);
+	lmk04805_read_prop_u8(np, "lmk,status-clkin1-mux",
+			      &pdata->Status_CLKin1_MUX, 0, 6);
+	lmk04805_read_prop_u8(np, "lmk,status-clkin1-type",
+			      &pdata->Status_CLKin1_TYPE, 2, 6);
+
 	/* Output Channel Configuration */
 	for_each_child_of_node(np, chan_np)
 		cnt++;
@@ -1861,14 +1911,22 @@ static int lmk04805_probe(struct spi_device *spi)
 
 	/* obtain GPIOs connected to status pins */
 	st->status_ld = devm_gpiod_get_optional(&spi->dev, "status-ld", GPIOD_IN);
-	if (IS_ERR(st->status_ld))
+	if (IS_ERR(st->status_ld)) {
 		dev_warn(&spi->dev, "lmk04805: warning - couldn't acquire gpio for status-ld (error %ld)\n", PTR_ERR(st->status_ld));
+		st->status_ld = NULL;
+	}
+
 	st->status_holdover = devm_gpiod_get_optional(&spi->dev, "status-holdover", GPIOD_IN);
-	if (IS_ERR(st->status_holdover))
+	if (IS_ERR(st->status_holdover)) {
 		dev_warn(&spi->dev, "lmk04805: warning - couldn't acquire gpio for status-holdover (error %ld)\n", PTR_ERR(st->status_holdover));
+		st->status_holdover = NULL;
+	}
+
 	st->status_clkin0 = devm_gpiod_get_optional(&spi->dev, "status-clkin0", GPIOD_IN);
-	if (IS_ERR(st->status_clkin0))
+	if (IS_ERR(st->status_clkin0)) {
 		dev_warn(&spi->dev, "lmk04805: warning - couldn't acquire gpio for status-clkin0 (error %ld)\n", PTR_ERR(st->status_clkin0));
+		st->status_clkin0 = NULL;
+	}
 
 	/* parse device-tree */
 	dev_dbg(&spi->dev, "lmk04805: parsing device tree ..\n");
@@ -1878,7 +1936,9 @@ static int lmk04805_probe(struct spi_device *spi)
 
 	/* regulator .. ? */
 	st->reg = devm_regulator_get(&spi->dev, "vcc");
-	if (!IS_ERR(st->reg)) {
+	if (IS_ERR(st->reg))
+		st->reg = NULL;
+	if (st->reg) {
 		ret = regulator_enable(st->reg);
 		if (ret)
 			return ret;
@@ -1906,7 +1966,7 @@ static int lmk04805_probe(struct spi_device *spi)
 	return 0;
 
 error_disable_reg:
-	if (!IS_ERR(st->reg))
+	if (st->reg)
 		regulator_disable(st->reg);
 
 	return ret;
@@ -1919,7 +1979,7 @@ static int lmk04805_remove(struct spi_device *spi)
 
 	iio_device_unregister(indio_dev);
 
-	if (!IS_ERR(st->reg))
+	if (st->reg)
 		regulator_disable(st->reg);
 
 	return 0;
